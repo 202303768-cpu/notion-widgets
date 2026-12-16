@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연출 용어 카드</title>
+<style>
+* { box-sizing:border-box; }
+html, body { margin:0; background:transparent; }
+body { padding:4px; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif; color:#2f4a3a; }
+
+.wrap {
+  border-radius:16px;
+  background:#1f2a24;
+  padding:0 0 14px;
+  overflow:hidden;
+  box-shadow:0 6px 20px rgba(31,42,36,.18);
+}
+/* film perforation strip */
+.perf {
+  height:16px;
+  background:
+    radial-gradient(circle at 10px 8px, #3b4a41 4px, transparent 4.5px) 0 0/22px 16px repeat-x;
+  opacity:.9;
+}
+.head {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 18px 10px;
+}
+.title { color:#fff; font-size:15px; font-weight:800; letter-spacing:-.4px; }
+.title small { display:block; font-size:9px; letter-spacing:2px; color:#8fb59f; font-weight:700; margin-bottom:3px; }
+.tabs { display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; max-width:70%; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab { flex:none; }
+.tab {
+  border:0; cursor:pointer; font:inherit;
+  font-size:11px; font-weight:700;
+  padding:6px 11px; border-radius:20px;
+  background:#2c3a32; color:#a9c4b3;
+  transition:all .2s;
+}
+.tab.on { background:#448361; color:#fff; }
+
+.grid, .check { height:318px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#3b4a41 transparent; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:10px;
+  padding:0 18px;
+}
+.card {
+  perspective:800px;
+  height:150px;
+  cursor:pointer;
+}
+.inner {
+  position:relative; width:100%; height:100%;
+  transition:transform .5s;
+  transform-style:preserve-3d;
+}
+.card.flip .inner { transform:rotateY(180deg); }
+.face {
+  position:absolute; inset:0;
+  backface-visibility:hidden;
+  border-radius:12px;
+  padding:12px;
+  display:flex; flex-direction:column;
+}
+.front { background:#f4f8f4; }
+.back { background:#448361; color:#fff; transform:rotateY(180deg); font-size:11.5px; line-height:1.55; }
+.back b { font-size:12px; display:block; margin-bottom:4px; }
+.back .ex { margin-top:auto; font-size:10px; color:#d6eadd; }
+
+/* mini viewfinder illustration */
+.frame {
+  flex:1;
+  border-radius:6px;
+  background:#dfe9e1;
+  position:relative;
+  overflow:hidden;
+}
+.frame svg { position:absolute; inset:0; width:100%; height:100%; }
+.name { margin-top:8px; font-size:12.5px; font-weight:800; color:#2b5a3e; letter-spacing:-.3px; }
+.en { font-size:9px; color:#87a08f; letter-spacing:.5px; }
+.hint { height:24px; padding:10px 18px 0; font-size:10px; color:#7f9a88; }
+
+
+/* 현장 체크 */
+.check { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 18px; align-items:start; }
+.chips { grid-column:1/-1; display:flex; gap:6px; flex-wrap:wrap; position:sticky; top:0; z-index:2; background:#1f2a24; padding-bottom:6px; }
+.chip { border:0; border-radius:999px; padding:5px 11px; font:inherit; font-size:10.5px; font-weight:700; cursor:pointer; background:#2e3d34; color:#b9d0c0; }
+.chip.on { background:#f4f8f4; color:#2b5a3e; }
+.role { margin-left:auto; flex:none; font-size:11px; opacity:.8; }
+.panel { background:#f4f8f4; border-radius:12px; padding:12px 12px 10px; }
+.ph { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+.ph b { font-size:12.5px; color:#2b5a3e; letter-spacing:-.3px; }
+.ph span { font-size:10px; color:#87a08f; font-weight:700; }
+.bar { height:5px; border-radius:5px; background:#dfe9e1; overflow:hidden; margin-bottom:8px; }
+.bar i { display:block; height:100%; width:0; background:#448361; transition:width .3s; }
+.item { display:flex; gap:8px; align-items:center; width:100%; text-align:left; border:0; background:none; cursor:pointer;
+        font:inherit; font-size:11.5px; color:#2f4a3a; padding:5px 2px; border-radius:6px; }
+.item:hover { background:#e8f0ea; }
+.box { flex:none; width:15px; height:15px; border-radius:4px; border:2px solid #9bb8a5; display:flex; align-items:center; justify-content:center; }
+.item.done .box { background:#448361; border-color:#448361; }
+.item.done .box:after { content:""; width:4px; height:7px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg) translate(-1px,-1px); }
+.item.done .t { color:#9bb0a2; text-decoration:line-through; }
+.reset { border:0; background:none; color:#7f9a88; font:inherit; font-size:10px; cursor:pointer; padding:0; text-decoration:underline; }
+@media (max-width:760px){ .check { grid-template-columns:1fr; } }
+
+@media (max-width:520px){
+  .head { flex-direction:column; align-items:flex-start; gap:8px; }
+  .grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="perf"></div>
+  <div class="head">
+    <div class="title"><small>DIRECTING TOOLKIT</small>연출 용어 · 현장 체크</div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="hint" id="hint">카드를 누르면 뒤집혀서 설명이 나옵니다.</div>
+</div>
+
+<script>
+// 그림 종류: shot(사람 크기 0~1), move(화살표 방향), cut(편집), sound(파형)
+var DATA = {
+  "샷 사이즈": [
+    { k:"익스트림 롱숏", en:"Extreme Long Shot", fig:{t:"shot", s:.18}, d:"인물이 아주 작게 보일 만큼 멀리서 찍은 숏. 장소와 분위기를 먼저 보여 줄 때 씁니다.", ex:"예) 화양연화 앙코르와트 엔딩" },
+    { k:"풀숏", en:"Full Shot", fig:{t:"shot", s:.55}, d:"인물의 머리부터 발끝까지 한 화면에. 몸짓과 공간을 함께 보여 줍니다.", ex:"예) 안무 영상의 기본 숏" },
+    { k:"미디엄숏", en:"Medium Shot", fig:{t:"shot", s:1.0}, d:"허리 위로 잡는 숏. 대화 장면에서 가장 많이 쓰입니다.", ex:"예) 인터뷰, 대화 장면" },
+    { k:"클로즈업", en:"Close-up", fig:{t:"shot", s:1.9}, d:"얼굴을 화면 가득. 감정을 가장 직접적으로 전합니다.", ex:"예) 뮤직비디오 립싱크 장면" },
+    { k:"익스트림 클로즈업", en:"Extreme Close-up", fig:{t:"shot", s:3.4}, d:"눈, 입, 손처럼 한 부분만 크게. 긴장감이나 디테일을 강조합니다.", ex:"예) 큐어의 라이터 불꽃" },
+    { k:"오버 더 숄더", en:"Over the Shoulder", fig:{t:"ots"}, d:"한 인물의 어깨 너머로 상대를 찍는 숏. 두 사람의 관계를 보여 줍니다.", ex:"예) 대화 장면의 리버스 숏" },
+    { k:"투숏", en:"Two Shot", fig:{t:"two"}, d:"두 인물을 한 화면에 함께 담는 숏. 둘 사이 거리로 관계를 보여 줍니다.", ex:"예) 화양연화 골목의 두 사람" },
+    { k:"인서트", en:"Insert Shot", fig:{t:"insert"}, d:"손, 물건, 글씨처럼 이야기에 필요한 디테일만 따로 찍어 끼우는 숏.", ex:"현장에서 꼭 따로 챙길 것" },
+    { k:"POV 숏", en:"Point of View", fig:{t:"pov"}, d:"인물의 눈으로 본 화면. 관객이 그 인물이 되어 보게 만듭니다.", ex:"예) 캠코더 화면 속 시점" }
+  ],
+  "카메라 움직임": [
+    { k:"팬", en:"Pan", fig:{t:"move", dir:"h"}, d:"카메라 위치는 그대로 두고 좌우로 돌리는 것. 공간을 훑거나 인물을 따라갑니다.", ex:"" },
+    { k:"틸트", en:"Tilt", fig:{t:"move", dir:"v"}, d:"카메라를 위아래로 기울이는 것. 높이나 위압감을 보여 줄 때 씁니다.", ex:"" },
+    { k:"달리 / 트래킹", en:"Dolly · Tracking", fig:{t:"move", dir:"z"}, d:"카메라 자체가 레일이나 바퀴로 이동하는 것. 부드럽게 다가가거나 따라갑니다.", ex:"" },
+    { k:"핸드헬드", en:"Handheld", fig:{t:"shake"}, d:"손으로 들고 찍어 흔들림이 남는 방식. 현장감과 개인적인 시선을 만듭니다.", ex:"예) Ditto의 캠코더 화면" },
+    { k:"롱테이크", en:"Long Take", fig:{t:"long"}, d:"컷 없이 길게 이어 찍는 숏. 관객이 빠져나갈 틈 없이 몰입하게 합니다.", ex:"예) 큐어의 고정 롱테이크" },
+    { k:"프레임 속 프레임", en:"Frame within a Frame", fig:{t:"fif"}, d:"문틀, 창문, 거울로 인물을 한 번 더 가두는 구도. 갇힌 느낌이나 엿보는 느낌을 줍니다.", ex:"예) 화양연화의 복도" },
+    { k:"크레인 · 지미집", en:"Crane · Jib", fig:{t:"crane"}, d:"카메라를 높이 들어 올리거나 내리며 찍는 것. 장면을 크게 열거나 닫을 때 씁니다.", ex:"" },
+    { k:"줌", en:"Zoom", fig:{t:"zoom"}, d:"카메라는 그대로, 렌즈 화각만 바꿔 다가가는 것. 달리와 달리 원근감이 그대로입니다.", ex:"" },
+    { k:"짐벌 팔로우", en:"Gimbal Follow", fig:{t:"move", dir:"z"}, d:"짐벌로 인물을 따라가며 흔들림 없이 찍는 것. 걷는 장면이나 동선 촬영에 좋습니다.", ex:"예) 라라랜드 고속도로 오프닝" }
+  ],
+  "앵글 · 구도": [
+    { k:"하이 앵글", en:"High Angle", fig:{t:"angle", a:"high"}, d:"위에서 내려다보는 앵글. 인물이 작고 약해 보입니다.", ex:"" },
+    { k:"로우 앵글", en:"Low Angle", fig:{t:"angle", a:"low"}, d:"아래에서 올려다보는 앵글. 인물이 크고 위압적으로 보입니다.", ex:"" },
+    { k:"더치 앵글", en:"Dutch Angle", fig:{t:"angle", a:"dutch"}, d:"수평을 일부러 기울인 화면. 불안하거나 뒤틀린 감정을 보여 줍니다.", ex:"" },
+    { k:"삼분할", en:"Rule of Thirds", fig:{t:"thirds"}, d:"화면을 가로세로 3등분한 선 위에 인물이나 눈을 두는 구도. 가장 기본이 되는 배치입니다.", ex:"인터뷰 숏 기본 배치" },
+    { k:"대칭 구도", en:"Symmetry", fig:{t:"sym"}, d:"인물을 정중앙에 두고 좌우를 맞추는 구도. 연극적이고 인공적인 느낌을 줍니다.", ex:"예) 그랜드 부다페스트 호텔" },
+    { k:"리드룸 · 헤드룸", en:"Lead Room · Headroom", fig:{t:"lead"}, d:"인물이 보는 방향 앞쪽과 머리 위에 남기는 여백. 너무 많거나 적으면 답답해 보입니다.", ex:"" },
+    { k:"180도 법칙", en:"180° Rule", fig:{t:"axis"}, d:"두 인물을 잇는 가상의 선을 넘지 않고 찍는 규칙. 넘으면 누가 어디 있는지 헷갈립니다.", ex:"대화 장면 리버스 숏 찍을 때" },
+    { k:"카메라 응시", en:"Breaking the Fourth Wall", fig:{t:"stare"}, d:"인물이 렌즈를 똑바로 보는 것. 관객에게 직접 말을 거는 효과가 생깁니다.", ex:"예) 살인의 추억 마지막 얼굴" }
+  ],
+  "조명": [
+    { k:"3점 조명", en:"Three-point Lighting", fig:{t:"light", m:"three"}, d:"키 · 필 · 백라이트 세 개로 인물을 비추는 기본 세팅. 인터뷰 조명의 출발점입니다.", ex:"" },
+    { k:"키 라이트", en:"Key Light", fig:{t:"light", m:"key"}, d:"인물을 비추는 가장 강한 메인 조명. 방향에 따라 얼굴 분위기가 정해집니다.", ex:"" },
+    { k:"백라이트 · 림", en:"Back · Rim Light", fig:{t:"light", m:"back"}, d:"인물 뒤에서 비춰 윤곽선을 빛나게 하는 조명. 인물을 배경에서 떼어 줍니다.", ex:"" },
+    { k:"로우키", en:"Low-key", fig:{t:"light", m:"low"}, d:"어두운 부분이 많고 대비가 강한 조명. 긴장감 있는 장면에 씁니다.", ex:"예) 큐어의 어두운 방" },
+    { k:"소프트 라이트", en:"Soft Light", fig:{t:"light", m:"soft"}, d:"디퓨저나 반사판으로 퍼뜨린 부드러운 빛. 그림자 경계가 흐려져 얼굴이 편안해 보입니다.", ex:"" },
+    { k:"매직아워", en:"Magic Hour", fig:{t:"light", m:"sun"}, d:"해 뜨기 직전 · 해 진 직후의 짧은 시간. 하늘이 부드럽고 따뜻하게 물듭니다.", ex:"예) 버닝 노을 속 춤" }
+  ],
+  "현장 용어": [
+    { k:"콘티", en:"Storyboard", fig:{t:"doc", w:"CONTI"}, d:"시나리오를 컷 단위로 나눠 구성 · 앵글 · 대사 · 연출을 그린 설계도. 촬영 · 조명 · 음향팀과 같이 맞춥니다.", ex:"" },
+    { k:"씬브레이크다운", en:"Scene Breakdown", fig:{t:"doc", w:"S#"}, d:"장면마다 인물 · 장소 · 촬영 구도 · 조명 · 음향 · 미술을 요소별로 쪼개 정리한 촬영 계획 문서.", ex:"부서마다 자기 파트를 작성" },
+    { k:"일일촬영표", en:"Call Sheet", fig:{t:"doc", w:"DAY"}, d:"그날 찍을 씬 · 컷 순서, 컷당 시간, 콜타임, 식사, 장비 반납 시간까지 적은 하루 계획표.", ex:"첫차 · 막차 시간까지 고려" },
+    { k:"콜타임", en:"Call Time", fig:{t:"clock"}, d:"배우와 스태프가 현장에 모여야 하는 시간. 일일촬영표에 적혀 있습니다.", ex:"" },
+    { k:"카메라 부감도", en:"Camera Floor Plan", fig:{t:"floor"}, d:"촬영 장소 지도 위에 컷별 카메라 위치를 위에서 내려다본 그림으로 표시한 것.", ex:"전체 회의에서 공유" },
+    { k:"장비 베이스", en:"Equipment Base", fig:{t:"base"}, d:"현장에서 장비를 모아 두는 장소. 컷이 바뀌어 장비가 화면에 걸리면 다시 정합니다.", ex:"" },
+    { k:"롤", en:"Roll", fig:{t:"rec"}, d:"카메라 녹화가 시작됐다는 신호. 촬영 감독이 \u201c롤\u201d이라고 외쳐 감독에게 알립니다.", ex:"" },
+    { k:"슬레이트", en:"Slate", fig:{t:"slate"}, d:"씬 · 컷 · 테이크 번호를 적어 화면과 소리에 함께 담는 판. 편집 때 싱크와 테이크를 찾는 기준입니다.", ex:"" },
+    { k:"음향 스크립트", en:"Sound Report", fig:{t:"doc", w:"OK"}, d:"테이크별 OK 여부와 주변 노이즈를 적은 음향 기록. 촬영 후 감독 · 편집 감독에게 넘깁니다.", ex:"" },
+    { k:"후시 녹음", en:"ADR · Post Recording", fig:{t:"mic"}, d:"촬영 후 편집본을 보면서 대사나 소리를 다시 녹음하는 것.", ex:"" },
+    { k:"DI", en:"Digital Intermediate", fig:{t:"fade"}, d:"편집이 끝난 영상의 색을 보정해 톤을 맞추는 작업. 컬러 그레이딩이라고도 합니다.", ex:"" },
+    { k:"믹싱", en:"Sound Mixing", fig:{t:"wave", a:.5}, d:"대사 · 음악 · 효과음 볼륨과 공간감을 맞춰 최종 사운드를 만드는 작업.", ex:"" }
+  ],
+  "편집": [
+    { k:"점프컷", en:"Jump Cut", fig:{t:"cut", n:3}, d:"같은 구도에서 시간을 건너뛰어 붙이는 컷. 리듬감과 시간 압축에 좋습니다.", ex:"예) 브이로그, 숏폼" },
+    { k:"교차편집", en:"Cross Cutting", fig:{t:"cross"}, d:"다른 장소의 두 장면을 번갈아 붙이는 편집. 긴장감이나 대비를 만듭니다.", ex:"예) Love wins all의 현실 / 캠코더" },
+    { k:"매치컷", en:"Match Cut", fig:{t:"match"}, d:"모양이나 움직임이 비슷한 두 장면을 이어 붙여 자연스럽게 넘어가는 컷.", ex:"" },
+    { k:"슬로모션", en:"Slow Motion", fig:{t:"slow"}, d:"움직임을 느리게 보여 주는 기법. 감정이 쌓이는 순간을 늘립니다.", ex:"예) 화양연화 국숫집 계단" },
+    { k:"몽타주", en:"Montage", fig:{t:"cut", n:5}, d:"짧은 숏을 여러 개 이어 시간의 흐름이나 하나의 의미를 만드는 편집.", ex:"예) 성장 과정을 보여 주는 장면" },
+    { k:"페이드", en:"Fade In · Out", fig:{t:"fade"}, d:"화면이 서서히 밝아지거나 어두워지며 장면이 바뀌는 것. 큰 시간의 단절을 알립니다.", ex:"" },
+    { k:"J컷 · L컷", en:"J-cut · L-cut", fig:{t:"jl"}, d:"소리와 화면이 바뀌는 시점을 어긋나게 붙이는 컷. 대화가 훨씬 자연스럽게 이어집니다.", ex:"인터뷰 편집에 바로 쓰기 좋음" },
+    { k:"스텝 프린팅", en:"Step Printing", fig:{t:"slow"}, d:"저속으로 찍고 프레임을 반복해 잔상이 남게 만든 움직임. 시간이 번지는 느낌입니다.", ex:"예) 중경삼림 추격 장면" },
+    { k:"컷어웨이", en:"Cutaway", fig:{t:"cut", n:2}, d:"주된 장면에서 잠깐 다른 화면으로 빠졌다 돌아오는 컷. 튀는 부분을 가리거나 정보를 더합니다.", ex:"행사 스케치에서 관객 반응 숏" }
+  ],
+  "사운드": [
+    { k:"디제시스 사운드", en:"Diegetic Sound", fig:{t:"wave", a:.5}, d:"인물도 들을 수 있는, 이야기 세계 안의 소리. 생활 소음, 라디오 음악 등.", ex:"예) 큐어의 세탁기 소리" },
+    { k:"논디제시스 사운드", en:"Non-diegetic Sound", fig:{t:"wave", a:.9}, d:"인물은 못 듣고 관객만 듣는 소리. 배경음악, 내레이션 등.", ex:"예) 화양연화의 Yumeji's Theme" },
+    { k:"앰비언스", en:"Ambience", fig:{t:"wave", a:.25}, d:"공간에 깔린 바탕 소리. 바람, 매미, 도시 소음처럼 장소를 느끼게 합니다.", ex:"현장 녹음 때 따로 따 두기" },
+    { k:"사운드 브리지", en:"Sound Bridge", fig:{t:"bridge"}, d:"다음 장면의 소리가 먼저 들어오거나 이전 소리가 이어지며 장면을 연결하는 기법.", ex:"" },
+    { k:"폴리", en:"Foley", fig:{t:"wave", a:.6}, d:"발소리, 옷 스치는 소리처럼 후반 작업에서 새로 만들어 넣는 효과음.", ex:"" },
+    { k:"침묵", en:"Silence", fig:{t:"wave", a:.02}, d:"소리를 완전히 빼는 연출. 오히려 가장 큰 긴장을 만들 수 있습니다.", ex:"" },
+    { k:"룸톤", en:"Room Tone", fig:{t:"wave", a:.12}, d:"아무도 말하지 않을 때 그 공간의 소리. 편집에서 빈 곳을 메우려고 따로 녹음합니다.", ex:"촬영 끝나고 30초 녹음" },
+    { k:"동시녹음", en:"Production Sound", fig:{t:"wave", a:.7}, d:"촬영하면서 배우의 대사와 현장음을 함께 녹음하는 것. 붐 마이크와 무선 핀마이크를 씁니다.", ex:"예) 벽에 남은 여름 붐 오퍼레이팅" },
+    { k:"ADR", en:"Dialogue Replacement", fig:{t:"mic"}, d:"현장 녹음이 안 좋을 때 후반에 배우가 대사를 다시 녹음해 입히는 것.", ex:"" }
+  ]
+};
+
+var G = "#448361", D = "#2b5a3e", L = "#b9d0c0";
+
+function person(cx, base, s) {
+  // head + shoulders silhouette, s = scale
+  var r = 9*s, h = base;
+  return '<circle cx="'+cx+'" cy="'+(h-34*s)+'" r="'+r+'" fill="'+D+'"/>' +
+         '<path d="M'+(cx-22*s)+' '+(h)+' Q'+(cx-22*s)+' '+(h-22*s)+' '+cx+' '+(h-22*s)+' Q'+(cx+22*s)+' '+(h-22*s)+' '+(cx+22*s)+' '+h+' Z" fill="'+D+'"/>';
+}
+function svg(inner){ return '<svg viewBox="0 0 160 80" preserveAspectRatio="xMidYMid slice">'+inner+'</svg>'; }
+
+function draw(f) {
+  switch (f.t) {
+    case "shot":
+      var s = f.s, base = s < .7 ? 62 : 80 + 20*(s-1);
+      if (s < .3) return svg('<rect y="58" width="160" height="22" fill="'+L+'"/>' + person(80, 60, s*1.4));
+      if (s < .7) return svg('<rect y="66" width="160" height="14" fill="'+L+'"/><rect x="72" y="40" width="16" height="26" rx="4" fill="'+D+'"/>' + '<circle cx="80" cy="32" r="7" fill="'+D+'"/>');
+      return svg(person(80, base, s));
+    case "ots":
+      return svg(person(112, 80, 1.0) + '<ellipse cx="34" cy="78" rx="42" ry="30" fill="#1f2a24" opacity=".85"/><circle cx="40" cy="36" r="17" fill="#1f2a24" opacity=".85"/>');
+    case "move":
+      var a = f.dir==="h" ? '<path d="M40 40 H120 M110 30 L122 40 L110 50 M50 30 L38 40 L50 50" stroke="'+G+'" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+            : f.dir==="v" ? '<path d="M80 12 V68 M70 22 L80 10 L90 22 M70 58 L80 70 L90 58" stroke="'+G+'" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+            : '<rect x="20" y="58" width="120" height="4" fill="'+L+'"/><rect x="40" y="36" width="26" height="18" rx="3" fill="'+D+'"/><path d="M70 45 H118 M108 37 L120 45 L108 53" stroke="'+G+'" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+      return svg(a);
+    case "shake":
+      return svg('<rect x="48" y="16" width="64" height="44" rx="4" fill="none" stroke="'+L+'" stroke-width="3"/><rect x="54" y="20" width="64" height="44" rx="4" fill="none" stroke="'+G+'" stroke-width="3"/><rect x="44" y="22" width="64" height="44" rx="4" fill="none" stroke="'+D+'" stroke-width="3"/>');
+    case "long":
+      return svg('<rect x="10" y="28" width="140" height="24" rx="4" fill="'+G+'"/><text x="80" y="45" font-size="12" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">ONE TAKE</text>');
+    case "fif":
+      return svg('<rect x="30" y="8" width="100" height="72" fill="'+L+'"/><rect x="56" y="18" width="48" height="62" fill="#f4f8f4"/>' + person(80, 80, .9));
+    case "cut":
+      var out = "", w = 140/f.n;
+      for (var i=0;i<f.n;i++) out += '<rect x="'+(10+i*w)+'" y="24" width="'+(w-6)+'" height="32" rx="3" fill="'+(i%2?G:D)+'"/>';
+      return svg(out);
+    case "cross":
+      return svg('<rect x="10" y="20" width="30" height="18" rx="3" fill="'+D+'"/><rect x="46" y="42" width="30" height="18" rx="3" fill="'+G+'"/><rect x="82" y="20" width="30" height="18" rx="3" fill="'+D+'"/><rect x="118" y="42" width="30" height="18" rx="3" fill="'+G+'"/>');
+    case "match":
+      return svg('<circle cx="45" cy="40" r="22" fill="'+D+'"/><path d="M75 40 H90 M84 33 L92 40 L84 47" stroke="'+G+'" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="120" cy="40" r="22" fill="none" stroke="'+G+'" stroke-width="6"/>');
+    case "slow":
+      return svg('<circle cx="40" cy="40" r="10" fill="'+L+'"/><circle cx="68" cy="40" r="10" fill="'+L+'"/><circle cx="92" cy="40" r="10" fill="'+G+'"/><circle cx="112" cy="40" r="10" fill="'+G+'"/><circle cx="128" cy="40" r="10" fill="'+D+'"/>');
+    case "fade":
+      return svg('<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#1f2a24"/><stop offset="1" stop-color="#f4f8f4"/></linearGradient></defs><rect x="10" y="18" width="140" height="44" rx="4" fill="url(#g)"/>');
+    case "wave":
+      var p = "M0 40", amp = f.a*28;
+      for (var x=0;x<=160;x+=8) p += " L"+x+" "+(40 + (x%16?-1:1)*amp*Math.abs(Math.sin(x/14)));
+      return svg('<path d="'+p+'" stroke="'+G+'" stroke-width="3" fill="none" stroke-linejoin="round"/>');
+    case "two":
+      return svg(person(52, 80, .9) + person(108, 80, .9));
+    case "insert":
+      return svg('<rect x="44" y="26" width="72" height="40" rx="6" fill="'+L+'"/><circle cx="80" cy="46" r="12" fill="'+D+'"/><rect x="20" y="10" width="120" height="62" fill="none" stroke="'+G+'" stroke-width="3" stroke-dasharray="6 5"/>');
+    case "pov":
+      return svg('<path d="M10 40 Q80 -6 150 40 Q80 86 10 40 Z" fill="none" stroke="'+G+'" stroke-width="4"/>' + person(80, 72, .6));
+    case "crane":
+      return svg('<path d="M30 70 L90 22" stroke="'+D+'" stroke-width="5" stroke-linecap="round"/><rect x="86" y="14" width="22" height="16" rx="3" fill="'+G+'"/><path d="M126 22 V60 M118 50 L126 62 L134 50" stroke="'+G+'" stroke-width="4" fill="none" stroke-linecap="round"/>');
+    case "zoom":
+      return svg('<rect x="20" y="10" width="120" height="62" fill="none" stroke="'+L+'" stroke-width="3"/><rect x="50" y="26" width="60" height="30" fill="none" stroke="'+G+'" stroke-width="3"/><path d="M24 14 L48 24 M136 14 L112 24 M24 68 L48 58 M136 68 L112 58" stroke="'+G+'" stroke-width="2"/>');
+    case "angle":
+      if (f.a==="dutch") return svg('<g transform="rotate(-14 80 40)"><rect x="24" y="12" width="112" height="56" fill="none" stroke="'+G+'" stroke-width="3"/>'+person(80, 68, .8)+'</g>');
+      var hi = f.a==="high";
+      return svg(person(96, 74, hi?.6:1.1) + '<rect x="14" y="'+(hi?8:56)+'" width="24" height="16" rx="3" fill="'+G+'"/><path d="M38 '+(hi?18:62)+' L80 '+(hi?52:30)+'" stroke="'+G+'" stroke-width="3" stroke-dasharray="5 4"/>');
+    case "thirds":
+      return svg('<path d="M53 0 V80 M107 0 V80 M0 27 H160 M0 53 H160" stroke="'+L+'" stroke-width="2"/>' + person(107, 80, 1.0) + '<circle cx="107" cy="27" r="4" fill="'+G+'"/>');
+    case "sym":
+      return svg('<path d="M80 0 V80" stroke="'+L+'" stroke-width="2" stroke-dasharray="4 4"/><rect x="18" y="14" width="26" height="56" fill="'+L+'"/><rect x="116" y="14" width="26" height="56" fill="'+L+'"/>' + person(80, 80, .9));
+    case "lead":
+      return svg(person(46, 80, 1.0) + '<path d="M70 44 H140 M130 36 L142 44 L130 52" stroke="'+G+'" stroke-width="3" fill="none" stroke-dasharray="6 4"/><path d="M28 6 H64" stroke="'+G+'" stroke-width="3"/>');
+    case "axis":
+      return svg('<circle cx="40" cy="30" r="10" fill="'+D+'"/><circle cx="120" cy="30" r="10" fill="'+D+'"/><path d="M10 30 H150" stroke="'+G+'" stroke-width="3" stroke-dasharray="6 4"/><path d="M80 32 A48 48 0 0 1 80 32" /><rect x="56" y="54" width="20" height="14" rx="3" fill="'+G+'"/><rect x="86" y="54" width="20" height="14" rx="3" fill="'+G+'"/>');
+    case "stare":
+      return svg('<circle cx="62" cy="40" r="9" fill="'+D+'"/><circle cx="98" cy="40" r="9" fill="'+D+'"/><circle cx="62" cy="40" r="3" fill="#fff"/><circle cx="98" cy="40" r="3" fill="#fff"/><rect x="10" y="8" width="140" height="64" fill="none" stroke="'+G+'" stroke-width="3"/>');
+    case "light":
+      var lamp = function(x,y,c){ return '<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+(c||"#e9c46a")+'"/>'; };
+      var pp = person(80, 80, .9);
+      if (f.m==="three") return svg(pp + lamp(26,20) + lamp(134,26,"#f4e3b0") + lamp(80,8,"#fff"));
+      if (f.m==="key") return svg(pp + lamp(26,22) + '<path d="M32 26 L68 44" stroke="#e9c46a" stroke-width="3"/>');
+      if (f.m==="back") return svg('<rect width="160" height="80" fill="#1f2a24"/>' + '<circle cx="80" cy="46" r="13" fill="none" stroke="#e9c46a" stroke-width="3"/>' + person(80, 80, .9));
+      if (f.m==="low") return svg('<rect width="160" height="80" fill="#1f2a24"/><path d="M80 0 L40 80 H120 Z" fill="#e9c46a" opacity=".25"/>' + person(80, 80, .9));
+      if (f.m==="soft") return svg('<rect x="10" y="10" width="34" height="40" rx="4" fill="#f4e3b0" opacity=".8"/>' + pp);
+      return svg('<rect width="160" height="80" fill="#f4e3b0"/><circle cx="120" cy="62" r="20" fill="#e9a35a"/><rect y="62" width="160" height="18" fill="'+D+'"/>');
+    case "jl":
+      return svg('<rect x="10" y="16" width="70" height="20" rx="3" fill="'+D+'"/><rect x="80" y="16" width="70" height="20" rx="3" fill="'+G+'"/><rect x="10" y="46" width="50" height="14" rx="3" fill="'+D+'" opacity=".6"/><rect x="60" y="46" width="90" height="14" rx="3" fill="'+G+'" opacity=".6"/><path d="M60 40 V66" stroke="#e9c46a" stroke-width="3"/>');
+    case "mic":
+      return svg('<rect x="70" y="10" width="20" height="36" rx="10" fill="'+D+'"/><path d="M60 36 Q60 58 80 58 Q100 58 100 36 M80 58 V70 M66 70 H94" stroke="'+G+'" stroke-width="4" fill="none" stroke-linecap="round"/>');
+    case "doc":
+      return svg('<rect x="52" y="6" width="56" height="70" rx="4" fill="#f4f8f4" stroke="'+G+'" stroke-width="3"/><text x="80" y="34" font-size="13" font-weight="800" fill="'+D+'" text-anchor="middle" font-family="sans-serif">'+f.w+'</text><path d="M62 46 H98 M62 55 H98 M62 64 H86" stroke="'+L+'" stroke-width="3"/>');
+    case "clock":
+      return svg('<circle cx="80" cy="40" r="28" fill="none" stroke="'+G+'" stroke-width="4"/><path d="M80 24 V40 L92 48" stroke="'+D+'" stroke-width="4" fill="none" stroke-linecap="round"/>');
+    case "floor":
+      return svg('<rect x="16" y="8" width="128" height="64" fill="none" stroke="'+L+'" stroke-width="3"/><circle cx="96" cy="34" r="7" fill="'+D+'"/><circle cx="114" cy="44" r="7" fill="'+D+'"/><path d="M34 58 L46 50 L34 42 Z" fill="'+G+'"/><path d="M48 50 L88 38" stroke="'+G+'" stroke-width="2" stroke-dasharray="4 3"/><text x="28" y="70" font-size="8" fill="'+G+'" font-family="sans-serif" font-weight="700">C1</text>');
+    case "base":
+      return svg('<rect x="36" y="34" width="34" height="26" rx="3" fill="'+D+'"/><rect x="74" y="40" width="22" height="20" rx="3" fill="'+G+'"/><rect x="100" y="28" width="8" height="32" fill="'+L+'"/><path d="M20 62 H140" stroke="'+L+'" stroke-width="3"/>');
+    case "rec":
+      return svg('<rect x="30" y="18" width="100" height="44" rx="8" fill="#1f2a24"/><circle cx="56" cy="40" r="9" fill="#e05d4b"/><text x="96" y="45" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">REC</text>');
+    case "slate":
+      return svg('<rect x="42" y="30" width="76" height="44" rx="3" fill="'+D+'"/><g transform="rotate(-14 42 30)"><rect x="42" y="18" width="76" height="12" fill="#f4f8f4" stroke="'+D+'" stroke-width="2"/><path d="M54 18 L48 30 M70 18 L64 30 M86 18 L80 30 M102 18 L96 30" stroke="'+D+'" stroke-width="4"/></g><text x="80" y="58" font-size="10" fill="#fff" text-anchor="middle" font-family="sans-serif">S#3 C2 T1</text>');
+    case "bridge":
+      return svg('<rect x="10" y="44" width="64" height="22" rx="3" fill="'+D+'"/><rect x="86" y="44" width="64" height="22" rx="3" fill="'+G+'"/><path d="M40 34 Q80 6 120 34" stroke="'+G+'" stroke-width="4" fill="none"/>');
+  }
+  return "";
+}
+
+var tabsEl = document.getElementById('tabs'), grid = document.getElementById('grid');
+
+var CHECK = {
+  "프리 프로덕션": [
+    {r:"공통", t:"콘티 협의: 연출 · 촬영 · 조명 · 음향이 앵글 · 동선 맞추기"},
+    {r:"공통", t:"로케이션 답사 같이 가기"},
+    {r:"공통", t:"정규 스터디 · 테스트 촬영 후 부서 피드백"},
+    {r:"공통", t:"씬브레이크다운에 우리 파트 작성"},
+    {r:"연출", t:"디렉팅보드: 컷별 대사 · 액팅 타이밍 정리"},
+    {r:"연출", t:"배우 오디션 · 미팅 · 리딩 진행"},
+    {r:"연출", t:"조연출: 답사 때 로케이션 사진 찍어 정리"},
+    {r:"제작", t:"제작비 관리: 식비 · 장비 · 로케이션 · 소품 비용"},
+    {r:"제작", t:"로케이션 조사 목록 만들어 감독에게 전달"},
+    {r:"제작", t:"일일촬영표: 컷 순서 · 컷당 시간 · 콜타임 · 막차"},
+    {r:"제작", t:"이동 리스트 · 식사 리스트 · 비품(물 · 간식 · 비상약)"},
+    {r:"미술", t:"미술 목록 · 레퍼런스 조사해서 감독과 확정"},
+    {r:"미술", t:"의상 · 소품 구매하거나 제작"},
+    {r:"미술", t:"답사 때 공간 미술 설계용 사진 찍기"},
+    {r:"촬영", t:"답사 때 구도 설계용 사진 찍기"},
+    {r:"촬영", t:"카메라 부감도 완성 (연출 · 조명 감독과 조율)"},
+    {r:"조명", t:"조명 부감도 완성 (연출 · 촬영 감독과 조율)"},
+    {r:"음향", t:"답사 때 반향음 · 주변 소음(바람 · 매미 · 공조기) 확인"},
+    {r:"음향", t:"음향 체크리스트: 컷별 현장음 · 효과음 · 후시 목록"},
+    {r:"공통", t:"장비 선정 → 제작 PD와 대여 일정 · 견적 확정"},
+    {r:"공통", t:"장비 베이스 정하기 (컷 바뀌어도 화면에 안 걸리게)"},
+    {r:"편집", t:"감독과 편집 방향성 미리 논의"}
+  ],
+  "프로덕션": [
+    {r:"공통", t:"대여 시간 맞춰 장비 픽업 → 베이스로 옮기고 세팅"},
+    {r:"연출", t:"인물 디렉팅 · 기술 디렉팅 (조연출이 배우 · 기술팀에 전달)"},
+    {r:"연출", t:"스크립터: 테이크별 세부 사항 기록 · 롤 번호 대조"},
+    {r:"연출", t:"슬레이터: 테이크마다 액팅 직전 슬레이트"},
+    {r:"제작", t:"스태프에게 촬영 장소 · 장비 베이스 안내"},
+    {r:"제작", t:"라인 PD: 촬영 시간 수시로 알리기 · 외부인 응대"},
+    {r:"미술", t:"도착하면 원상복구용 현장 사진 찍기"},
+    {r:"미술", t:"배우 의상 · 메이크업 · 소품 안내"},
+    {r:"미술", t:"테이크마다 연속성 유지 (소품 원위치 · 메이크업 수정)"},
+    {r:"촬영", t:"구도 · 포커스 · 노출 확인 후 감독에게 준비 완료"},
+    {r:"촬영", t:"녹화 시작하면 \u201c롤\u201d 콜"},
+    {r:"촬영", t:"포커스 풀러: 리허설 때 포커스 마크 찍기"},
+    {r:"촬영", t:"배터리 · 메모리 관리 (촬영 2nd)"},
+    {r:"조명", t:"노출 · 빛 세기 확인 후 연출 · 촬영 감독에게 알리기"},
+    {r:"조명", t:"조명 배터리 관리 (조명 2nd)"},
+    {r:"음향", t:"레코더로 노이즈 · 수음 레벨 계속 모니터링"},
+    {r:"음향", t:"붐이 프레임에 걸리는지 촬영팀과 확인"},
+    {r:"음향", t:"음향 스크립트: 테이크별 OK · 노이즈 기록"},
+    {r:"음향", t:"장소마다 룸톤 30초 따로 녹음"},
+    {r:"공통", t:"촬영 끝나면 장비 정리 · 현장 원상복구 · 반납 시간 지키기"}
+  ],
+  "포스트 프로덕션": [
+    {r:"연출", t:"스크립트 정리해서 감독 · 편집 감독에게 전달"},
+    {r:"음향", t:"음향 스크립트 정리해서 감독 · 편집 감독에게 전달"},
+    {r:"음향", t:"후시 녹음 목록 정리 · 스튜디오 일정 잡기"},
+    {r:"편집", t:"스크립트 받아서 가편집 → 감독 공유 → 수정"},
+    {r:"편집", t:"DI: 감독과 색보정 방향 논의 후 색보정"},
+    {r:"편집", t:"믹싱: 감독 · 음향 감독과 음향 보정 방향 논의"},
+    {r:"제작", t:"제작비 결산안 작성 · 팀원 공유 · 페이백"},
+    {r:"공통", t:"최종본 제출 · 네트워크 페스티벌 상영 준비"}
+  ]
+};
+var PHASE_COLOR = {"프리 프로덕션":"#f6d7b8","프로덕션":"#f6e7a6","포스트 프로덕션":"#cfe6c9"};
+var ROLE_ICON = {"연출":"🎬","제작":"📋","미술":"🎨","촬영":"📷","조명":"💡","음향":"🎙️","편집":"✂️","공통":"👥"};
+var ROLES = ["전체","연출","제작","미술","촬영","조명","음향","편집"];
+var roleFilter = "전체";
+DATA["현장 체크"] = null;
+var KEY = "eunji-field-check-v2";
+function loadState(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function saveState(st){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+function renderCheck() {
+  var st = loadState();
+  grid.className = 'check'; grid.innerHTML = '';
+  var chips = document.createElement('div'); chips.className = 'chips';
+  ROLES.forEach(function(r){
+    var c = document.createElement('button'); c.className = 'chip' + (roleFilter===r ? ' on' : '');
+    c.textContent = (r==="전체" ? "전체" : ROLE_ICON[r]+" "+r);
+    c.addEventListener('click', function(){ roleFilter = r; renderCheck(); });
+    chips.appendChild(c);
+  });
+  grid.appendChild(chips);
+  Object.keys(CHECK).forEach(function(g, gi){
+    var items = CHECK[g].filter(function(it){ return roleFilter==="전체" || it.r===roleFilter || it.r==="공통"; });
+    var panel = document.createElement('div'); panel.className = 'panel';
+    panel.style.borderTop = '6px solid ' + PHASE_COLOR[g];
+    panel.innerHTML = '<div class="ph"><b></b><span></span></div><div class="bar"><i></i></div>';
+    panel.querySelector('b').textContent = (gi+1) + '. ' + g;
+    var cnt = panel.querySelector('.ph span'), fill = panel.querySelector('.bar i');
+    function upd(){ var n = items.filter(function(it){ return st[g+it.t]; }).length;
+      cnt.textContent = n + ' / ' + items.length; fill.style.width = (items.length ? n/items.length*100 : 0) + '%'; }
+    items.forEach(function(it){
+      var b = document.createElement('button'); b.className = 'item' + (st[g+it.t] ? ' done' : '');
+      b.innerHTML = '<span class="box"></span><span class="t"></span><span class="role"></span>';
+      b.querySelector('.t').textContent = it.t;
+      b.querySelector('.role').textContent = ROLE_ICON[it.r];
+      b.addEventListener('click', function(){ st[g+it.t] = !st[g+it.t]; b.classList.toggle('done'); saveState(st); upd(); });
+      panel.appendChild(b);
+    });
+    upd(); grid.appendChild(panel);
+  });
+  var h = document.getElementById('hint'); h.innerHTML = '';
+  h.appendChild(document.createTextNode('동아리 정규 프로젝트 가이드라인 기준 · 항목을 누르면 체크됩니다. '));
+  var r = document.createElement('button'); r.className = 'reset'; r.textContent = '전부 지우기';
+  r.addEventListener('click', function(){ saveState({}); renderCheck(); });
+  h.appendChild(r);
+}
+var ORDER = ["샷 사이즈","앵글 · 구도","카메라 움직임","조명","편집","사운드","현장 용어","현장 체크"];
+var cats = ORDER.filter(function(k){ return k in DATA; }).concat(Object.keys(DATA).filter(function(k){ return ORDER.indexOf(k)<0; }));
+
+function render(cat) {
+  Array.prototype.forEach.call(tabsEl.children, function(b){ b.className = 'tab' + (b.textContent === cat ? ' on' : ''); });
+  if (cat === '현장 체크') { renderCheck(); return; }
+  grid.className = 'grid'; document.getElementById('hint').textContent = '카드를 누르면 뒤집혀서 설명이 나옵니다.';
+  grid.innerHTML = '';
+  DATA[cat].forEach(function(c){
+    var el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML =
+      '<div class="inner">' +
+        '<div class="face front"><div class="frame">' + draw(c.fig) + '</div><div class="name"></div><div class="en"></div></div>' +
+        '<div class="face back"><b></b><span class="d"></span><span class="ex"></span></div>' +
+      '</div>';
+    el.querySelector('.name').textContent = c.k;
+    el.querySelector('.en').textContent = c.en;
+    el.querySelector('.back b').textContent = c.k;
+    el.querySelector('.d').textContent = c.d;
+    el.querySelector('.ex').textContent = c.ex;
+    el.addEventListener('click', function(){ el.classList.toggle('flip'); });
+    grid.appendChild(el);
+  });
+}
+
+cats.forEach(function(c){
+  var b = document.createElement('button');
+  b.className = 'tab'; b.textContent = c;
+  b.addEventListener('click', function(){ render(c); });
+  tabsEl.appendChild(b);
+});
+render(cats[0]);
+</script>
+</body>
+</html>

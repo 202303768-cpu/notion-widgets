@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>독서 타이머</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;display:flex;flex-direction:column;justify-content:center}
+body{padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:#2f4a3a}
+.bar{height:100%;min-height:40px;max-height:64px;display:flex;align-items:center;gap:12px;padding:5px 8px 5px 14px;border-radius:10px;background:#fff;border:1.5px solid #dbe8dd}
+.lbl{font-size:12.5px;font-weight:700;color:#448361;white-space:nowrap}
+.time{font-size:17px;font-weight:850;color:#3d7a55;font-variant-numeric:tabular-nums;letter-spacing:-.5px;min-width:52px}
+.track{flex:1;min-width:40px;height:6px;background:#e3ece4;border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#8fc19f,#448361);transition:width .4s}
+.today{font-size:11px;color:#7f9a88;white-space:nowrap}
+button{flex:none;border:0;border-radius:7px;padding:6px 11px;font:inherit;font-size:11.5px;font-weight:700;background:#EDF3EC;color:#6f8f7a;cursor:pointer}
+button.on{background:#dcebdf;color:#2b5a3e}
+#go{background:#448361;color:#fff;padding:6px 14px}
+@media (max-width:520px){.track,.today{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="lbl">⏱️ 독서 타이머</span>
+  <span class="time" id="time">25:00</span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <span class="today" id="today">오늘 0분</span>
+  <button data-m="15">15분</button><button data-m="25" class="on">25분</button><button data-m="50">50분</button>
+  <button id="go">▶ 시작</button>
+</div>
+<script>
+var KEY='eunji-reading-timer-v1',mins=25,left=1500,run=false,iv=null,acc=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+var log=load(),$=function(i){return document.getElementById(i)};
+function dk(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function draw(){$('time').textContent=fmt(left);$('fill').style.width=(100*(1-left/(mins*60)))+'%';$('today').textContent='오늘 '+(log[dk(new Date())]||0)+'분';}
+function stop(){run=false;clearInterval(iv);$('go').textContent='▶ 시작';}
+function tick(){if(left<=0){stop();$('go').textContent='완료 🎉';return;}left--;acc++;
+ if(acc>=60){acc=0;var k=dk(new Date());log[k]=(log[k]||0)+1;try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}}draw();}
+$('go').onclick=function(){if(run){stop();return;}if(left<=0)left=mins*60;run=true;iv=setInterval(tick,1000);$('go').textContent='❚❚ 멈춤';};
+document.querySelectorAll('button[data-m]').forEach(function(b){b.onclick=function(){document.querySelectorAll('button[data-m]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');stop();mins=+b.dataset.m;left=mins*60;draw();};});
+draw();
+</script>
+</body>
+</html>
