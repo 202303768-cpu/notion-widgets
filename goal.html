@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Reading Tracker</title>
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  padding:4px;
+  background:transparent;
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;
+  color:#2f4a3a;
+}
+
+.card {
+  width:100%;
+  padding:17px 19px 14px;
+  border:0;
+  border-radius:20px;
+  background:#fff;
+  box-shadow:0 5px 20px rgba(47,74,58,.09);
+}
+
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:13px;
+}
+
+.brand {
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:2px;
+  color:#9cb0a3;
+}
+
+.year {
+  font-size:10px;
+  font-weight:750;
+  color:#4f7a5f;
+  background:#edf3ec;
+  padding:5px 10px;
+  border-radius:20px;
+}
+
+.main {
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:16px;
+  align-items:center;
+}
+
+.title-row {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+}
+
+.book-icon { font-size:19px; }
+
+h1 {
+  font-size:19px;
+  letter-spacing:-.9px;
+  margin:0;
+  color:#2b5a3e;
+  font-weight:800;
+}
+
+.subtitle {
+  font-size:10px;
+  color:#9fb2a6;
+  margin:6px 0 14px 26px;
+  white-space:nowrap;
+}
+
+.stats {
+  display:flex;
+  gap:8px;
+}
+
+.stat {
+  flex:1;
+  min-width:0;
+  padding:10px 11px;
+  background:#f0f5f0;
+  border-radius:12px;
+}
+
+.stat-label {
+  font-size:9px;
+  color:#87a08f;
+  margin-bottom:5px;
+  white-space:nowrap;
+}
+
+.number-line {
+  display:flex;
+  align-items:baseline;
+  gap:3px;
+}
+
+.number {
+  font-size:25px;
+  line-height:1.1;
+  color:#3d7a55;
+  font-weight:850;
+  letter-spacing:-1.2px;
+  font-variant-numeric:tabular-nums;
+}
+
+.unit {
+  font-size:10px;
+  color:#9fb2a6;
+}
+
+.progress-box {
+  padding:14px 13px;
+  background:#f6f9f5;
+  border-radius:14px;
+}
+
+.progress-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  margin-bottom:10px;
+}
+
+.progress-label {
+  font-size:10px;
+  font-weight:750;
+  color:#4f6b59;
+  white-space:nowrap;
+}
+
+.percent {
+  font-size:15px;
+  font-weight:850;
+  color:#448361;
+}
+
+.track {
+  width:100%;
+  height:8px;
+  background:#e3ece4;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.fill {
+  width:0;
+  height:100%;
+  border-radius:20px;
+  background:linear-gradient(90deg,#8fc19f,#448361);
+  transition:width .35s ease;
+}
+
+.message {
+  font-size:9px;
+  color:#9aab9f;
+  line-height:1.5;
+  margin:9px 0 0;
+}
+
+.buttons {
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr;
+  gap:7px;
+  margin-top:14px;
+}
+
+button {
+  height:36px;
+  border:0;
+  border-radius:10px;
+  font-family:inherit;
+  font-size:11px;
+  font-weight:750;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:transform .15s,background .15s;
+}
+
+button:active { transform:scale(.97); }
+
+.count {
+  color:white;
+  background:#448361;
+}
+
+.count:hover { background:#36694e; }
+
+.goal {
+  color:#4f7a5f;
+  background:#edf3ec;
+}
+
+.undo {
+  color:#869a8c;
+  background:#f5f7f4;
+}
+
+.modal-bg {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:rgba(30,52,40,.35);
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal-bg.open { display:flex; }
+
+.modal {
+  width:100%;
+  max-width:290px;
+  padding:22px;
+  background:white;
+  border-radius:18px;
+  box-shadow:0 10px 35px #24453325;
+}
+
+.modal h2 {
+  font-size:17px;
+  margin:0 0 8px;
+  color:#2b5a3e;
+}
+
+.modal p {
+  font-size:11px;
+  color:#97a99c;
+}
+
+.modal input {
+  width:100%;
+  height:42px;
+  border:1px solid #dfe8e0;
+  border-radius:9px;
+  padding:10px;
+  font-size:15px;
+}
+
+.modal-actions {
+  display:flex;
+  gap:8px;
+  margin-top:13px;
+}
+
+.modal-actions button { flex:1; }
+.cancel { background:#f1f4f0; color:#789283; }
+.save { background:#448361; color:white; }
+
+/* 아주 좁은 화면에서만 세로형으로 전환 */
+@media(max-width:300px) {
+  .main { grid-template-columns:1fr; gap:10px; }
+  .card { padding:15px; }
+  .progress-box { padding:11px; }
+  h1 { font-size:17px; }
+  .subtitle { margin-bottom:10px; }
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+  <div class="header">
+    <span class="brand">MY LITTLE LIBRARY ♡</span>
+    <span class="year" id="year"></span>
+  </div>
+
+  <div class="main">
+
+    <section>
+      <div class="title-row">
+        <span class="book-icon">📚</span>
+        <h1>올해의 독서 기록</h1>
+      </div>
+
+      <p class="subtitle">차곡차곡 쌓아가는 나의 독서 생활 ♡</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">📖 읽은 책</div>
+          <div class="number-line">
+            <span class="number" id="count">0</span>
+            <span class="unit">권</span>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">🎯 올해 목표</div>
+          <div class="number-line">
+            <span class="number" id="goal">30</span>
+            <span class="unit">권</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="progress-box">
+      <div class="progress-top">
+        <span class="progress-label">목표 달성률 ✨</span>
+        <span class="percent" id="percent">0%</span>
+      </div>
+
+      <div class="track">
+        <div class="fill" id="fill"></div>
+      </div>
+
+      <p class="message" id="message">
+        첫 번째 책을 기록해 보세요. 🌷
+      </p>
+    </section>
+
+  </div>
+
+  <div class="buttons">
+    <button class="count" id="countBtn">＋ 책 기록하기</button>
+    <button class="goal" id="goalBtn">🎯 목표 설정</button>
+    <button class="undo" id="undoBtn">− 1권 취소</button>
+  </div>
+
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>🎯 올해의 독서 목표</h2>
+    <p>올해 읽고 싶은 책은 몇 권인가요?</p>
+    <input id="goalInput" type="number" min="1" max="9999">
+    <div class="modal-actions">
+      <button class="cancel" id="cancelBtn">취소</button>
+      <button class="save" id="saveBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const year = new Date().getFullYear();
+const key = "reading-counter-" + year;
+
+let data = {count:0,goal:30};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if(saved &&
+    Number.isInteger(saved.count) &&
+    Number.isInteger(saved.goal) &&
+    saved.count >= 0 &&
+    saved.goal >= 1) {
+    data = saved;
+  }
+} catch(e) {}
+
+const el = id => document.getElementById(id);
+
+el("year").textContent = year + " YEARLY GOAL";
+
+function save() {
+  try {
+    localStorage.setItem(key,JSON.stringify(data));
+  } catch(e) {}
+}
+
+function render() {
+  const rate = Math.round(data.count/data.goal*100);
+
+  el("count").textContent = data.count;
+  el("goal").textContent = data.goal;
+  el("percent").textContent = rate+"%";
+  el("fill").style.width = Math.min(rate,100)+"%";
+
+  if(data.count === 0) {
+    el("message").textContent = "첫 번째 책을 기록해 보세요. 🌷";
+  } else if(data.count >= data.goal) {
+    el("message").textContent = "와! 올해의 목표를 달성했어요! 🎉";
+  } else {
+    el("message").textContent =
+      "목표까지 "+(data.goal-data.count)+"권 남았어요. ♡";
+  }
+
+  el("undoBtn").disabled = data.count===0;
+  el("undoBtn").style.opacity = data.count===0?".4":"1";
+}
+
+el("countBtn").onclick = () => {
+  data.count++;
+  save();
+  render();
+};
+
+el("undoBtn").onclick = () => {
+  if(data.count>0) {
+    data.count--;
+    save();
+    render();
+  }
+};
+
+el("goalBtn").onclick = () => {
+  el("goalInput").value = data.goal;
+  el("modal").classList.add("open");
+};
+
+el("cancelBtn").onclick = () => {
+  el("modal").classList.remove("open");
+};
+
+el("saveBtn").onclick = () => {
+  const value = Number(el("goalInput").value);
+
+  if(!Number.isInteger(value)||value<1||value>9999) {
+    alert("1~9999 사이의 숫자를 입력해 주세요.");
+    return;
+  }
+
+  data.goal=value;
+  save();
+  render();
+  el("modal").classList.remove("open");
+};
+
+el("modal").onclick = e => {
+  if(e.target===el("modal")) {
+    el("modal").classList.remove("open");
+  }
+};
+
+render();
+</script>
+</body>
+</html>
