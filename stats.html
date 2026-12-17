@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>독서 통계</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif;color:#2f4a3a}
+body{padding:4px}
+.wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 4px 18px rgba(47,74,58,.08)}
+.label{font-size:9px;font-weight:800;letter-spacing:2px;color:#9cb0a3;margin-bottom:4px}
+h2{font-size:15px;font-weight:800;color:#2b5a3e;letter-spacing:-.4px}
+.sub{font-size:10px;color:#9fb2a6;margin-top:3px}
+
+/* 책장 */
+.shelf-box{display:flex;flex-direction:column}
+.shelf{flex:1;display:flex;align-items:flex-end;gap:5px;padding:16px 10px 0;margin-top:10px;min-height:160px;border-bottom:7px solid #c9b79c;border-radius:0 0 4px 4px;position:relative}
+.shelf::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:4px;background:#e4d8c6;border-radius:0 0 4px 4px}
+.book{position:relative;width:34px;border-radius:3px 3px 1px 1px;display:flex;align-items:center;justify-content:center;cursor:default;transition:transform .2s;padding:8px 0}
+.book:hover{transform:translateY(-6px)}
+.book span{writing-mode:vertical-rl;font-size:10px;font-weight:700;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%}
+.book.done{color:#fff}
+.book.reading{color:#fff}
+.book.reading::before{content:"";position:absolute;top:0;right:6px;width:6px;height:22px;background:#e8a54b;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.book.want{background:repeating-linear-gradient(135deg,#f6f9f5 0 5px,#edf3ec 5px 10px)!important;border:1.5px dashed #9fc3ab;color:#6f9a7e}
+.book .stars{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:8px;color:#e8a54b;white-space:nowrap;letter-spacing:-1px}
+.tip{position:fixed;pointer-events:none;background:#2b5a3e;color:#fff;font-size:10px;line-height:1.5;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .15s;z-index:5;white-space:nowrap}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:9.5px;color:#7f9888}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+/* 오른쪽 */
+.side{display:flex;flex-direction:column;gap:10px}
+.panel{background:#f6f9f5;border-radius:14px;padding:10px 13px}
+.donut-row{display:flex;align-items:center;gap:14px;margin-top:4px}
+.donut-row svg{flex:none}
+.cats{display:flex;flex-direction:column;gap:6px;font-size:10.5px;flex:1}
+.cats div{display:flex;align-items:center;gap:6px}
+.cats i{width:9px;height:9px;border-radius:50%}
+.cats b{margin-left:auto;color:#3d7a55;font-variant-numeric:tabular-nums}
+.years{display:flex;align-items:flex-end;justify-content:space-between;margin-top:6px;height:46px;position:relative}
+.years::before{content:"";position:absolute;left:0;right:0;bottom:16px;height:2px;background:#dfe9e1}
+.yr{display:flex;flex-direction:column;align-items:center;gap:3px;z-index:1;flex:1}
+.dots{display:flex;flex-direction:column-reverse;gap:3px;min-height:20px;justify-content:flex-start}
+.dot{width:11px;height:11px;border-radius:50%;background:#448361;box-shadow:0 0 0 2px #f6f9f5}
+.yr small{font-size:8.5px;color:#9fb2a6;margin-top:2px}
+.yr.empty small{color:#c7d4cb}
+
+@media(max-width:620px){
+  .wrap{grid-template-columns:1fr}
+  .book{width:28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="shelf-box">
+    <div class="label">MY BOOKSHELF</div>
+    <h2>한눈에 보는 나의 책장</h2>
+    <p class="sub">책 높이 = 별점 · 색 = 분야 · 리본 = 읽는 중 · 점선 = 읽고 싶은</p>
+    <div class="shelf" id="shelf"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <div class="label">GENRE</div>
+      <h2>분야별</h2>
+      <div class="donut-row">
+        <svg id="donut" width="92" height="92" viewBox="0 0 92 92"></svg>
+        <div class="cats" id="cats"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="label">FINISHED</div>
+      <h2>완독한 해</h2>
+      <div class="years" id="years"></div>
+    </div>
+  </aside>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const COLORS={"소설":"#448361","예술/대중문화":"#8fc19f","인문":"#2b5a3e"};
+const books=[
+ {t:"소년이 온다",a:"한강",s:"완독",c:"소설",r:5,y:2018},
+ {t:"색채가 없는 다자키 쓰쿠루와 그가 순례를 떠난 해",short:"다자키 쓰쿠루",a:"무라카미 하루키",s:"완독",c:"소설",r:5,y:2026},
+ {t:"지구에서 한아뿐",a:"정세랑",s:"완독",c:"소설",r:4,y:2022},
+ {t:"참을 수 없는 존재의 가벼움",short:"참을 수 없는…",a:"밀란 쿤데라",s:"완독",c:"소설",r:4,y:2026},
+ {t:"동물농장",a:"조지 오웰",s:"완독",c:"소설",r:3,y:2020},
+ {t:"SAVE THE CAT!",a:"블레이크 스나이더",s:"완독",c:"예술/대중문화",r:3,y:2026},
+ {t:"영화를 찍으며 생각한 것",short:"영화를 찍으며…",a:"고레에다 히로카즈",s:"읽는 중",c:"예술/대중문화"},
+ {t:"왜 나는 너를 사랑하는가",short:"왜 나는 너를…",a:"알랭 드 보통",s:"읽는 중",c:"소설"},
+ {t:"투명사회",a:"한병철",s:"읽고 싶은",c:"인문"},
+ {t:"천의 얼굴을 가진 영웅",short:"천의 얼굴…",a:"조지프 캠벨",s:"읽고 싶은",c:"인문"}
+];
+
+/* 책장 */
+const shelf=document.getElementById("shelf"),tip=document.getElementById("tip");
+const H={5:150,4:130,3:112};
+books.forEach(b=>{
+  const el=document.createElement("div");
+  const cls=b.s==="완독"?"done":b.s==="읽는 중"?"reading":"want";
+  el.className="book "+cls;
+  el.style.height=(b.r?H[b.r]:122)+"px";
+  el.style.width=(b.t.length>14?40:34)+"px";
+  if(cls!=="want") el.style.background=COLORS[b.c];
+  el.innerHTML="<span>"+(b.short||b.t)+"</span>"+(b.r?'<em class="stars">'+"★".repeat(b.r)+"</em>":"");
+  el.onmousemove=e=>{
+    tip.innerHTML="<b>"+b.t+"</b><br>"+b.a+" · "+b.c+"<br>"+b.s+(b.r?" · "+"★".repeat(b.r):"");
+    tip.style.opacity=1;
+    const x=Math.min(e.clientX+12,window.innerWidth-tip.offsetWidth-6);
+    tip.style.left=x+"px";tip.style.top=(e.clientY+12)+"px";
+  };
+  el.onmouseleave=()=>tip.style.opacity=0;
+  shelf.appendChild(el);
+});
+document.getElementById("legend").innerHTML=Object.entries(COLORS).map(([k,v])=>'<span><i style="background:'+v+'"></i>'+k+"</span>").join("");
+
+/* 도넛 */
+const counts={};books.forEach(b=>counts[b.c]=(counts[b.c]||0)+1);
+const total=books.length,R=34,C=2*Math.PI*R;let off=0,svg="";
+svg+='<circle cx="46" cy="46" r="'+R+'" fill="none" stroke="#e3ece4" stroke-width="13"/>';
+Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>{
+  const len=C*n/total;
+  svg+='<circle cx="46" cy="46" r="'+R+'" fill="none" stroke="'+COLORS[k]+'" stroke-width="13" stroke-dasharray="'+(len-2)+" "+(C-len+2)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 46 46)"/>';
+  off+=len;
+});
+svg+='<text x="46" y="45" text-anchor="middle" font-size="17" font-weight="800" fill="#2b5a3e">'+total+'</text><text x="46" y="58" text-anchor="middle" font-size="8" fill="#9fb2a6">권</text>';
+document.getElementById("donut").innerHTML=svg;
+document.getElementById("cats").innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<div><i style="background:'+COLORS[k]+'"></i>'+k+"<b>"+n+"</b></div>").join("");
+
+/* 완독 연도 */
+const done=books.filter(b=>b.y),minY=Math.min(...done.map(b=>b.y)),maxY=Math.max(...done.map(b=>b.y));
+let yh="";
+for(let y=minY;y<=maxY;y++){
+  const n=done.filter(b=>b.y===y);
+  yh+='<div class="yr'+(n.length?"":" empty")+'"><div class="dots">'+n.map(b=>'<div class="dot" title="'+b.t+'"></div>').join("")+"</div><small>'"+String(y).slice(2)+"</small></div>";
+}
+document.getElementById("years").innerHTML=yh;
+</script>
+</body>
+</html>
